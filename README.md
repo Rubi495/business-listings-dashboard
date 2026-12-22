@@ -1,12 +1,12 @@
 # Business Listings Dashboard
 
-A full-stack Business Listings Dashboard built using **Python, FastAPI, MySQL, React, and Vite**. The application collects business information from OpenStreetMap, stores listings in a MySQL database, provides REST APIs for data aggregation, and displays interactive business analytics through a React dashboard.
+A full-stack Business Listings Dashboard built using **Python, FastAPI, MySQL, React, and Vite**. The application collects business information from OpenStreetMap, stores listings in a MySQL database, provides REST APIs for data aggregation and retrieval, and displays interactive business analytics through a React dashboard.
 
 ## Project Overview
 
-The project provides a centralized platform to collect, store, analyze, and visualize business listings across different cities.
+The project provides a centralized platform to collect, store, analyze, search, and visualize business listings across multiple cities.
 
-The system supports bulk data insertion, duplicate prevention, and city-wise, category-wise, and source-wise analytics.
+It supports bulk data insertion, duplicate prevention, searchable business records, filtering, pagination, and city-wise, category-wise, and source-wise analytics.
 
 ### Dataset Summary
 
@@ -25,34 +25,44 @@ The system supports bulk data insertion, duplicate prevention, and city-wise, ca
 
 ## Features
 
+### Dashboard and Analytics
+- Display total business listings, cities, categories, and data sources.
+- Visualize city-wise business counts using bar charts.
+- Visualize category-wise business distribution using pie charts.
+- Display business analytics through interactive charts.
+
+### Business Management
 - Collect business listings using Python and the OpenStreetMap Overpass API.
 - Store business information in a MySQL database.
 - Bulk insert multiple listings through FastAPI.
 - Prevent duplicate records using business name, city, and address.
-- Display total listings, cities, categories, and sources.
-- Generate city-wise business counts.
-- Generate category-wise business counts.
-- Generate source-wise business counts.
-- Display analytics through interactive charts.
-- Provide REST API documentation using Swagger UI.
+- Search listings by business name, address, or phone number.
+- Filter records by city, category, and source.
+- Support pagination for business records.
+
+### Additional Features
+- Business reports and CSV export.
+- Dark and light theme support.
+- Dashboard refresh functionality.
+- Interactive REST API documentation using Swagger UI.
 
 ## Technology Stack
 
 | Component | Technologies |
 |---|---|
-| Frontend | React 19, Vite, JavaScript |
-| Backend | Python, FastAPI |
+| Frontend | React 18.3.1, Vite 5.4.11, JavaScript |
+| Backend | Python 3.12, FastAPI 0.115.6 |
 | Database | MySQL |
-| ORM | SQLAlchemy |
-| Database Driver | PyMySQL |
+| ORM | SQLAlchemy 2.0.36 |
+| Database Driver | PyMySQL 1.1.1 |
 | Data Collection | Python Requests, OpenStreetMap Overpass API |
-| Data Visualization | Recharts |
+| Data Visualization | Recharts 2.13.3 |
 | API Documentation | Swagger UI |
 
 ## Project Structure
 
 ```text
-honeybee-assignment/
+business-listings-dashboard/
 │
 ├── backend/
 │   ├── app/
@@ -80,11 +90,12 @@ honeybee-assignment/
 │   │   └── styles.css
 │   │
 │   ├── package.json
-│   └── index.html
+│   ├── package-lock.json
+│   ├── index.html
+│   └── vite.config.js
 │
 ├── database_dump.sql
 ├── .gitignore
-├── package-lock.json
 └── README.md
 ```
 
@@ -102,17 +113,17 @@ Install the following before running the project:
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd honeybee-assignment
+git clone https://github.com/Rubi495/business-listings-dashboard.git
+cd business-listings-dashboard
 ```
-
-Replace `YOUR_GITHUB_REPOSITORY_URL` with your actual GitHub repository URL.
 
 ### 2. Database Setup
 
 Start your MySQL server.
 
-Create the database:
+The project uses a database named `business_listings`.
+
+You can create the database using:
 
 ```sql
 CREATE DATABASE business_listings
@@ -134,7 +145,7 @@ Alternatively, use the MySQL command line:
 mysql -u root -p business_listings < database_dump.sql
 ```
 
-The main table is:
+The main database table is:
 
 `listing_master`
 
@@ -175,7 +186,7 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Create a `.env` file by copying `.env.example`:
+Create a `.env` file from the example:
 
 ```powershell
 Copy-Item .env.example .env
@@ -205,13 +216,13 @@ http://127.0.0.1:8000/docs
 
 ### 4. Frontend Setup
 
-Open another terminal:
+Open another terminal from the project root:
 
 ```bash
 cd frontend
 ```
 
-Install frontend dependencies:
+Install dependencies:
 
 ```bash
 npm install
@@ -223,11 +234,13 @@ Start the development server:
 npm run dev
 ```
 
-Open the dashboard:
+Open the local URL displayed in the terminal, usually:
 
 http://localhost:5173
 
-Ensure that the backend server is running before opening the dashboard.
+If port 5173 is already in use, Vite may automatically select another available port.
+
+Ensure that the FastAPI backend is running before opening the dashboard.
 
 ## API Endpoints
 
@@ -237,10 +250,30 @@ The FastAPI backend provides the following endpoints:
 |---|---|---|
 | GET | `/` | API health check |
 | POST | `/listings/bulk` | Bulk insert business listings |
+| GET | `/listings` | Retrieve listings with search, filters, and pagination |
 | GET | `/dashboard/summary` | Overall dashboard statistics |
 | GET | `/dashboard/city-wise` | Business count by city |
 | GET | `/dashboard/category-wise` | Business count by category |
 | GET | `/dashboard/source-wise` | Business count by source |
+
+### Listing Search and Filtering
+
+The `/listings` endpoint supports the following query parameters:
+
+| Parameter | Description |
+|---|---|
+| `q` | Search by business name, address, or phone |
+| `city` | Filter by city |
+| `category` | Filter by business category |
+| `source` | Filter by data source |
+| `skip` | Number of records to skip |
+| `limit` | Maximum number of records to return |
+
+Example:
+
+```text
+http://127.0.0.1:8000/listings?q=Adyar&skip=0&limit=10
+```
 
 Interactive API documentation is available at `/docs`.
 
@@ -248,7 +281,7 @@ Interactive API documentation is available at `/docs`.
 
 Business listings are collected using the OpenStreetMap Overpass API.
 
-The scraper retrieves available business and point-of-interest information and maps it into the following fields:
+The Python scraper retrieves available business and point-of-interest information and maps it into the following fields:
 
 - Business name
 - Category
@@ -273,7 +306,7 @@ To avoid inserting the same business multiple times, the backend checks existing
 
 Existing records are skipped during bulk insertion.
 
-This makes repeated CSV uploads safer and prevents duplicate records based on these fields.
+This makes repeated CSV uploads safer and prevents duplicates based on these fields.
 
 ## Challenges Faced
 
@@ -283,6 +316,7 @@ This makes repeated CSV uploads safer and prevents duplicate records based on th
 - Preventing duplicate records during bulk insertion.
 - Configuring communication between React and FastAPI using CORS.
 - Managing MySQL database connections and SQLAlchemy dependencies.
+- Implementing search, filtering, and pagination for business records.
 
 ## Data Limitations
 
@@ -296,10 +330,10 @@ This makes repeated CSV uploads safer and prevents duplicate records based on th
 
 - Expand business coverage to additional cities.
 - Improve category normalization and address extraction.
-- Add pagination and search filters.
 - Add automated scheduled data collection.
-- Improve error handling and retry mechanisms for the scraper.
-- Add more dashboard filters and visualizations.
+- Improve scraper retry mechanisms and error monitoring.
+- Introduce advanced analytics and visualizations.
+- Add authentication and role-based access control.
 
 ## License and Data Attribution
 
