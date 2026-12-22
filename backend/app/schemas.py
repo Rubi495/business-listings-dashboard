@@ -1,4 +1,7 @@
-from pydantic import BaseModel, Field, field_validator
+
+from datetime import datetime
+
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 
 class ListingIn(BaseModel):
@@ -41,3 +44,25 @@ class Summary(BaseModel):
     cities: int
     categories: int
     sources: int
+
+
+# Response schema for an individual business listing
+class ListingOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    business_name: str
+    category: str
+    city: str
+    address: str | None
+    phone: str | None
+    source: str
+    created_at: datetime | None = None
+
+
+# Response schema for paginated listings
+class ListingPage(BaseModel):
+    total: int
+    skip: int
+    limit: int
+    items: list[ListingOut]
